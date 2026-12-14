@@ -11,8 +11,10 @@ const voiceLocale: Record<string, string> = {
   or: 'or-IN', as: 'as-IN',
 };
 
-const toVoiceLocale = (language: string): string =>
-  language.includes('-') ? language : (voiceLocale[language] ?? language);
+export const supportedVoiceLanguages = Object.keys(voiceLocale);
+
+const toVoiceLocale = (language: string): string | null =>
+  language.includes('-') ? language : (voiceLocale[language] ?? null);
 
 export function voiceInputAvailable(): boolean {
   return typeof window !== 'undefined' && !!(
@@ -40,12 +42,13 @@ export async function transcribeAudio(audio: Blob, language: string): Promise<st
 }
 
 export async function getAdviceAudio(text: string, language: string): Promise<Blob | null> {
-  if (!base || !text.trim()) return null;
+  const locale = toVoiceLocale(language);
+  if (!base || !text.trim() || !locale) return null;
   try {
     const response = await fetch(`${base.replace(/\/+$/, '')}/speak`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'audio/*' },
-      body: JSON.stringify({ text, language: toVoiceLocale(language) }),
+      body: JSON.stringify({ text, language: locale }),
     });
     if (!response.ok) return null;
     const contentType = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
