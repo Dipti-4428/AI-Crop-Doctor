@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'wouter';
 import type { ReactNode } from 'react';
 import { BookOpen, ChartNoAxesCombined, ChevronRight, ClipboardList, Globe2, Leaf, ScanLine, Settings, Sprout } from 'lucide-react';
-import { languages, useT } from '../i18n';
+import { languages, translationComingSoon, useT } from '../i18n';
 import { useAppState } from '../state/AppState';
 import VoiceAssistant from './VoiceAssistant';
 
@@ -14,7 +14,7 @@ export default function AppShell({children}:{children:ReactNode}) {
  const languagePicker=<label className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#dfe5d8] bg-[#fffdf4]/90 px-3 text-sm text-[#34543c] shadow-sm">
   <span className="sr-only">{t('language')}</span><Globe2 size={16} aria-hidden="true"/>
   <select value={language} onChange={event=>setLanguage(event.target.value as typeof language)} aria-label={t('language')} data-testid="select-global-language" className="max-w-[132px] bg-transparent text-xs font-semibold outline-none">
-   {languages.map(([code,label])=><option key={code} value={code}>{label}</option>)}
+   {languages.map(([code,label])=><option key={code} value={code}>{label}{translationComingSoon.has(code) ? ' — translation coming soon' : ''}</option>)}
   </select>
  </label>;
  return <div className="app-shell soft-grain min-h-[100dvh] text-[#21382c]">
