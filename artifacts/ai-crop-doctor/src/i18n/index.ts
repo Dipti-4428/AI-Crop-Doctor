@@ -13,7 +13,7 @@ const english: Record<string,string> = {
   homeTitle:'A healthier harvest starts with a closer look.', homeSub:'Take a photo of a leaf. Get clear next steps in your language.',
   scanNow:'Check a crop', recent:'Recent checks', seeAll:'See all', noScans:'Your field notes begin here.',
   noScansSub:'Check your first crop and it will be saved here.', tipTitle:'A small field tip', tip:'Photograph leaves in soft daylight. Include both healthy and affected areas.',
-  today:'Today', scans:'Scans this month', healthy:'No issue found', needsCare:'Needs attention', confidence:'Confidence',
+  today:'Today', scans:'Scans this month', healthy:'No issue found', needsCare:'Needs attention', confidence:'Confidence', confidenceUnavailable:'Not provided',
   detectTitle:'Let’s look closer', detectSub:'A clear leaf photo helps us understand what may be happening.',
   upload:'Add a crop photo', uploadHint:'Take a photo or choose one from your phone', camera:'Use camera', chooseFile:'Choose photo',
   removePhoto:'Remove photo', crop:'What crop is this?', chooseCrop:'Choose a crop', symptoms:'What have you noticed?',
