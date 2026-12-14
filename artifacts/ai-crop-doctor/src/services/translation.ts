@@ -33,7 +33,7 @@ export async function translateContent(value: string, language: Language): Promi
       if (response.ok) {
         const data = await response.json();
         const translated = data.translation ?? data.translatedText ?? data.text;
-        if (typeof translated === 'string' && translated.trim() && translated !== value) {
+        if (typeof translated === 'string' && translated.trim() && (translated !== value || data.detectedSourceLanguage === language)) {
           return { text: translated.trim(), translated: true };
         }
       }
