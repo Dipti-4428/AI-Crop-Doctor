@@ -87,7 +87,7 @@ export default function CropRecommendationPage() {
               {([['Nitrogen', nitrogen, setNitrogen], ['Phosphorus', phosphorus, setPhosphorus], ['Potassium', potassium, setPotassium]] as const).map(([label, value, setter]) => <label key={label} className="text-xs font-semibold text-[#536a56]">{label}<input type="number" min="0" value={value} onChange={e => setter(e.target.value)} placeholder="Optional" className="mt-2 w-full min-w-0 rounded-xl border border-[#d5dfcf] bg-white/80 px-2 py-3 text-sm"/></label>)}
             </div>
           </div>
-          <button type="button" disabled={!valid || Number(ph) < 0 || Number(ph) > 14 || Number(rainfall) < 0 || Number(humidity) < 0 || Number(humidity) > 100} onClick={() => setShowResults(true)} className="w-full rounded-xl bg-[#315c3d] hover:bg-[#244c34] disabled:opacity-40 text-white px-4 py-3 font-bold text-sm flex items-center justify-center gap-2"><Sprout size={17}/>Find suitable crops</button>
+          <button type="button" disabled={!valid || Number(ph) < 0 || Number(ph) > 14 || Number(rainfall) < 0 || Number(rainfall) > 10000 || Number(temperature) < -10 || Number(temperature) > 60 || Number(humidity) < 0 || Number(humidity) > 100} onClick={() => setShowResults(true)} className="w-full rounded-xl bg-[#315c3d] hover:bg-[#244c34] disabled:opacity-40 text-white px-4 py-3 font-bold text-sm flex items-center justify-center gap-2"><Sprout size={17}/>Find suitable crops</button>
           {!valid && <p className="text-xs text-[#9a553d]" role="alert">Enter valid pH, rainfall and temperature values to continue.</p>}
         </div>
       </section>
