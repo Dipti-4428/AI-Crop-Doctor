@@ -12,7 +12,7 @@ export const languages = [
 export type Language = typeof languages[number][0];
 export const supported = languages.map(([code]) => code);
 
-const english: Record<string,string> = {
+export const english: Record<string,string> = {
   brand:'Khet Saathi', brandSub:'Your crop-health companion', home:'Home', detect:'Check a crop', result:'Latest advice',
   dashboard:'My farm', history:'Scan history', crops:'Crop guide', settings:'Settings', welcome:'Good day, farmer',
   homeTitle:'A healthier harvest starts with a closer look.', homeSub:'Take a photo of a leaf. Get clear next steps in your language.',
@@ -212,7 +212,59 @@ export const initialLanguage = (): Language => {
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('khet-language') as Language | null : null;
   return saved && supported.includes(saved) ? saved : browserLanguage();
 };
-export const translate = (language: Language, key: string): string => safetyTranslations[language]?.[key] ?? localized[language]?.[key] ?? english[key] ?? key;
+const runtimeTranslations: Partial<Record<Language, Record<string, string>>> = {};
+
+export const setRuntimeTranslations = (language: Language, values: Record<string, string>) => {
+  runtimeTranslations[language] = values;
+};
+
+export const translate = (language: Language, key: string): string =>
+  safetyTranslations[language]?.[key] ??
+  localized[language]?.[key] ??
+  runtimeTranslations[language]?.[key] ??
+  english[key] ??
+  key;
+
+export async function loadUiTranslations(language: Language): Promise<Record<string, string>> {
+  if (language === 'en') return {};
+  const cacheKey = `khet-ui-translations-v1-${language}`;
+  try {
+    const cached = typeof localStorage !== 'undefined' ? localStorage.getItem(cacheKey) : null;
+    if (cached) {
+      const parsed = JSON.parse(cached) as Record<string, string>;
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch {
+    // Ignore invalid local cache and fetch a fresh dictionary.
+  }
+
+  const endpoint = (import.meta.env.VITE_TRANSLATION_API_URL || import.meta.env.VITE_VOICE_API_URL) as string | undefined;
+  if (!endpoint) return {};
+  const base = endpoint.replace(/\\/+$/, '').replace(/\\/(chat|speak|translate)$/, '');
+  const entries = Object.entries(english);
+  const translated: Record<string, string> = {};
+  try {
+    for (let index = 0; index < entries.length; index += 80) {
+      const batch = entries.slice(index, index + 80);
+      const response = await fetch(`${base}/translate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texts: batch.map(([, value]) => value), targetLanguage: language }),
+      });
+      if (!response.ok) return {};
+      const data = await response.json();
+      if (!Array.isArray(data.translations) || data.translations.length !== batch.length) return {};
+      batch.forEach(([key], batchIndex) => {
+        const value = data.translations[batchIndex]?.translation;
+        if (typeof value === 'string' && value.trim()) translated[key] = value.trim();
+      });
+    }
+    if (typeof localStorage !== 'undefined') localStorage.setItem(cacheKey, JSON.stringify(translated));
+    return translated;
+  } catch {
+    return {};
+  }
+}
 export type TFunction = (key: string) => string;
 export const TranslationContext = createContext<TFunction>((key) => translate('en', key));
 export const useT = () => useContext(TranslationContext);
