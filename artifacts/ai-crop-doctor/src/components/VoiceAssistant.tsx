@@ -80,7 +80,7 @@ export default function VoiceAssistant() {
     setNotice('');
     setSending(true);
     addMessage(newUserMessage(text));
-    const reply = await askCropDoctor(text, diagnosis, language, conversation);
+    const reply = await askCropDoctor(text, diagnosis, language, [...conversation, newUserMessage(text)]);
     addMessage(reply);
     setSending(false);
     window.setTimeout(() => {
