@@ -2,6 +2,11 @@ import { translate, type Language } from '../i18n';
 
 const translationEndpoint = (import.meta.env.VITE_TRANSLATION_API_URL || import.meta.env.VITE_VOICE_API_URL) as string | undefined;
 
+// These are the languages with reviewed phrase-level translations in the local dictionary.
+const locallyTranslatedLanguages = new Set<Language>([
+  'en', 'hi', 'mr', 'bn', 'gu', 'ta', 'te', 'kn', 'ml', 'pa', 'or', 'as',
+]);
+
 const knownPhrases: Array<[RegExp, string]> = [
   [/tomato\s+(early\s+)?blight|early\s+blight/i, 'tomatoEarlyBlight'],
   [/brown\s+circular\s+spots?\s+on\s+leaves|brown\s+spots?\s+on\s+leaves/i, 'apiSymptomSpots'],
@@ -15,7 +20,7 @@ export async function translateContent(value: string, language: Language): Promi
 
   const normalized = value.replace(/[_-]+/g, ' ');
   const known = knownPhrases.find(([pattern]) => pattern.test(normalized));
-  if (known) return { text: translate(language, known[1]), translated: true };
+  if (known && locallyTranslatedLanguages.has(language)) return { text: translate(language, known[1]), translated: true };
 
   if (translationEndpoint) {
     const base = translationEndpoint.replace(/\/+$/, '').replace(/\/(chat|speak|translate)$/, '');
