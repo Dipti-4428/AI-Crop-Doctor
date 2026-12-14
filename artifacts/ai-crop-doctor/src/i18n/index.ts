@@ -3,11 +3,11 @@ import { createContext, useContext } from 'react';
 // 22 languages listed in the Eighth Schedule of the Constitution, plus English.
 // UI copy without a reviewed translation intentionally falls back to English.
 export const languages = [
-  ['en','English'], ['as','অসমীয়া'], ['bn','বাংলা'], ['brx','बर’'], ['doi','डोगरी'],
-  ['gu','ગુજરાતી'], ['hi','हिन्दी'], ['kn','ಕನ್ನಡ'], ['ks','کٲشُر'], ['kok','कोंकणी'],
-  ['mai','मैथिली'], ['ml','മലയാളം'], ['mni','ꯃꯤꯇꯩꯂꯣꯟ'], ['mr','मराठी'], ['ne','नेपाली'],
-  ['or','ଓଡ଼ିଆ'], ['pa','ਪੰਜਾਬੀ'], ['sa','संस्कृतम्'], ['sat','ᱥᱟᱱᱛᱟᱲᱤ'],
-  ['sd','سنڌي'], ['ta','தமிழ்'], ['te','తెలుగు'], ['ur','اردو'],
+  ['en','English'], ['as','Assamese'], ['bn','Bengali'], ['brx','Bodo'], ['doi','Dogri'],
+  ['gu','Gujarati'], ['hi','Hindi'], ['kn','Kannada'], ['ks','Kashmiri'], ['kok','Konkani'],
+  ['mai','Maithili'], ['ml','Malayalam'], ['mni','Manipuri'], ['mr','Marathi'], ['ne','Nepali'],
+  ['or','Odia'], ['pa','Punjabi'], ['sa','Sanskrit'], ['sat','Santali'],
+  ['sd','Sindhi'], ['ta','Tamil'], ['te','Telugu'], ['ur','Urdu'],
 ] as const;
 export type Language = typeof languages[number][0];
 
