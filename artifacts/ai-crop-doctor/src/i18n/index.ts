@@ -240,7 +240,7 @@ export async function loadUiTranslations(language: Language): Promise<Record<str
 
   const endpoint = (import.meta.env.VITE_TRANSLATION_API_URL || import.meta.env.VITE_VOICE_API_URL) as string | undefined;
   if (!endpoint) return {};
-  const base = endpoint.replace(/\\/+$/, '').replace(/\\/(chat|speak|translate)$/, '');
+  const base = endpoint.replace(/\/+$/, '').replace(/\/(chat|speak|translate)$/, '');
   const entries = Object.entries(english);
   const translated: Record<string, string> = {};
   try {
