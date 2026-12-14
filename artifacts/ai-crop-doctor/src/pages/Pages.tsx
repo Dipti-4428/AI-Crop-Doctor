@@ -129,16 +129,22 @@ export function ResultPage() {
   <PageHeading eyebrow={t('result')} title={t('diagnosis')} sub={t('resultEmptySub')}/>
    {diagnosis.demo&&<div className="mb-4 bg-[#f4ebcf] border border-[#e7d9ae] text-[#725d29] rounded-xl px-4 py-3 text-xs leading-5 font-semibold flex gap-2 items-start" role="note" data-testid="status-demo-diagnosis"><CircleHelp size={16} className="mt-0.5 shrink-0"/><span>{t('demoLabel')}<span className="block font-normal">{t('predictionUnavailable')}</span></span></div>}
    {(diagnosis.translationMissing||(diagnosis.confidence!==null&&diagnosis.confidence<.75))&&<div className="mb-4 space-y-2 bg-[#f8f0d8] border border-[#eadcb5] text-[#715d2d] rounded-xl px-4 py-3 text-xs leading-5 font-semibold" role="status" data-testid="status-low-confidence"><p>{t('lowConfidence')}</p>{diagnosis.translationMissing&&<p>{t('translationUnavailable')}</p>}</div>}
-  <div className="grid xl:grid-cols-[1.05fr_.95fr] gap-5 items-start">
-   <div className="space-y-4">
-    <section className="glass rounded-[26px] overflow-hidden">
+  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] gap-5 items-start min-w-0">
+   <div className="space-y-4 min-w-0">
+    <section className="glass rounded-[26px] overflow-hidden min-w-0">
      <div className="grid sm:grid-cols-[.9fr_1.1fr]">
       {diagnosis.imageDataUrl?<img src={diagnosis.imageDataUrl} alt={t('upload')} className="w-full h-[230px] sm:h-full object-cover" data-testid="image-diagnosis"/>:<div className="crop-visual min-h-[210px] flex items-center justify-center relative overflow-hidden"><div className="leaf-orbit"></div><Sprout size={74} strokeWidth={1.2} className="text-[#52784d] relative"/></div>}
       <div className="p-5 sm:p-6"><div className="flex items-center justify-between"><span className="bg-[#e4edd8] text-[#416246] px-2.5 py-1 rounded-full text-[10px] font-bold">{cropTitle(diagnosis.crop,t)}</span><span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${diagnosis.severity==='high'?'bg-[#f8ded4] text-[#94402f]':diagnosis.severity==='medium'?'bg-[#f6edcc] text-[#775b1d]':'bg-[#e4edd8] text-[#416246]'}`}>{t(diagnosis.severity)}</span></div>
        <h2 className="font-serif text-[30px] leading-tight mt-4" data-testid="text-result-disease">{t(diagnosis.disease)}</h2>
-       <p className="text-sm text-[#758174] mt-2">{diagnosis.confidence===null?t('confidenceUnavailable'):`${Math.round(diagnosis.confidence*100)}% ${t('confidence').toLowerCase()}`}</p>
-       <div className="mt-5 h-2 rounded-full bg-[#e7eadf] overflow-hidden"><div className="h-full rounded-full bg-[#7f9c5d]" style={{width:`${diagnosis.confidence===null?0:Math.min(100,Math.round(diagnosis.confidence*100))}%`}}></div></div>
-       <div className="flex items-center gap-2 mt-5 text-xs text-[#687968]"><ShieldCheck size={16}/>{t('saved')}</div>
+       {diagnosis.confidence===null ? <div className="mt-5 rounded-2xl border border-[#e3e7da] bg-[#f4f5ec] p-3.5" data-testid="confidence-unavailable">
+        <div className="flex items-center justify-between gap-3"><span className="text-xs font-bold text-[#526652]">Confidence score</span><span className="rounded-full bg-[#e8eadf] px-2.5 py-1 text-[10px] font-bold text-[#6e796b]">Unavailable</span></div>
+        <p className="text-xs leading-5 text-[#758174] mt-2">{diagnosis.demo ? 'A score cannot be shown because this is example guidance, not a live crop analysis.' : 'The analysis service did not return a confidence value for this result.'}</p>
+       </div> : <div className="mt-5 rounded-2xl border border-[#e3e7da] bg-[#f4f5ec] p-3.5" data-testid="confidence-score">
+        <div className="flex items-center justify-between gap-3"><span className="text-xs font-bold text-[#526652]">Model-reported confidence</span><span className="text-lg font-bold tabular-nums text-[#426646]">{Math.round(diagnosis.confidence*100)}%</span></div>
+        <div className="mt-2.5 h-2.5 rounded-full bg-[#e1e8d9] overflow-hidden" role="meter" aria-label="Model-reported confidence" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(diagnosis.confidence*100)}><div className="h-full rounded-full bg-[#7f9c5d]" style={{width:`${Math.min(100,Math.round(diagnosis.confidence*100))}%`}}/></div>
+        <p className="text-[10px] leading-4 text-[#758174] mt-2">A model score is an estimate, not a guarantee that the diagnosis is correct.</p>
+       </div>}
+       <div className="flex items-center gap-2 mt-4 text-xs text-[#687968]"><ShieldCheck size={16}/>{t('saved')}</div>
       </div>
      </div>
      <div className="flex flex-wrap gap-2 p-4 border-t border-[#e3e7da]">
@@ -149,7 +155,7 @@ export function ResultPage() {
     {voiceNotice&&<p role="status" data-testid="status-voice" className="rounded-xl bg-[#f5edcf] px-4 py-3 text-xs text-[#715d2d]">{voiceNotice}</p>}
      {diagnosis.translationMissing?<section className="glass rounded-[24px] p-5"><h3 className="font-serif text-[23px] mb-3">{t('symptomsFound')}</h3><p className="text-sm leading-6 text-[#667567]">{t('translationUnavailable')}</p></section>:<section className="glass rounded-[24px] p-5"><h3 className="font-serif text-[23px] mb-4">{t('symptomsFound')}</h3><ul className="space-y-3">{diagnosis.symptoms.map((s,i)=><li key={`${i}-${s}`} className="flex gap-3 text-sm leading-6 text-[#56695a]"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#87a166] shrink-0"/>{t(s)}</li>)}</ul></section>}
    </div>
-   <div className="space-y-4">
+   <div className="space-y-4 min-w-0">
      {diagnosis.translationMissing?<section className="glass rounded-[24px] p-5"><h3 className="font-serif text-[23px]">{t('treatment')}</h3><p className="text-sm leading-6 text-[#667567] mt-2">{t('translationUnavailable')}</p></section>:<>
       <AdviceList title={t('causes')} items={diagnosis.causes} icon={<CircleHelp size={18}/>}/>
       <AdviceList title={t('treatment')} items={diagnosis.treatment} icon={<Check size={18}/>}/>
