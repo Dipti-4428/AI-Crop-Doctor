@@ -51,7 +51,7 @@ export default function CropRecommendationPage() {
   const [potassium, setPotassium] = useState('');
   const [showResults, setShowResults] = useState(false);
   const valid = [ph, rainfall, temperature, humidity].every(v => v.trim() !== '' && Number.isFinite(Number(v)));
-  const results = useMemo(() => profiles.map(crop => ({ ...crop, score: scoreCrop(crop, { soil, ph: Number(ph), rainfall: Number(rainfall), temperature: Number(temperature), humidity: Number(humidity) }) })).sort((a, b) => b.score - a.score), [soil, ph, rainfall, temperature]);
+  const results = useMemo(() => profiles.map(crop => ({ ...crop, score: scoreCrop(crop, { soil, ph: Number(ph), rainfall: Number(rainfall), temperature: Number(temperature), humidity: Number(humidity) }) })).sort((a, b) => b.score - a.score), [soil, ph, rainfall, temperature, humidity]);
 
   return <div className="page-enter">
     <div className="mb-7">
@@ -74,7 +74,10 @@ export default function CropRecommendationPage() {
           <label className="block text-sm font-semibold text-[#405c45]">Expected seasonal rainfall (mm)
             <input type="number" min="0" max="10000" value={rainfall} onChange={e => setRainfall(e.target.value)} className="mt-2 w-full rounded-xl border border-[#d5dfcf] bg-white/80 px-3 py-3 text-sm"/>
           </label>
-          <label className="block text-sm font-semibold text-[#405c45]">Average growing-season relative humidity (%)\n            <input type="number" min="0" max="100" step="1" value={humidity} onChange={e => setHumidity(e.target.value)} className="mt-2 w-full rounded-xl border border-[#d5dfcf] bg-white/80 px-3 py-3 text-sm"/>\n          </label>\n          <label className="block text-sm font-semibold text-[#405c45]">Average growing-season temperature (°C)
+          <label className="block text-sm font-semibold text-[#405c45]">Average growing-season relative humidity (%)
+            <input type="number" min="0" max="100" step="1" value={humidity} onChange={e => setHumidity(e.target.value)} className="mt-2 w-full rounded-xl border border-[#d5dfcf] bg-white/80 px-3 py-3 text-sm"/>
+          </label>
+          <label className="block text-sm font-semibold text-[#405c45]">Average growing-season temperature (°C)
             <input type="number" min="-10" max="60" step="0.5" value={temperature} onChange={e => setTemperature(e.target.value)} className="mt-2 w-full rounded-xl border border-[#d5dfcf] bg-white/80 px-3 py-3 text-sm"/>
           </label>
           <div className="border-t border-[#e1e7dc] pt-4">
