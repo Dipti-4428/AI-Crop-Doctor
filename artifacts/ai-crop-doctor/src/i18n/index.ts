@@ -10,6 +10,9 @@ export const languages = [
   ['sd','سنڌي'], ['ta','தமிழ்'], ['te','తెలుగు'], ['ur','اردو'],
 ] as const;
 export type Language = typeof languages[number][0];
+
+// These languages remain selectable, but the current Cloud Translation NMT model does not list them.
+export const translationComingSoon = new Set<Language>(['brx', 'ks', 'sat']);
 export const supported = languages.map(([code]) => code);
 
 export const english: Record<string,string> = {
