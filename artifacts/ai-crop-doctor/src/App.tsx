@@ -8,6 +8,7 @@ import AppShell from './components/AppShell';
 import { AppStateProvider } from './state/AppState';
 import { useT } from './i18n';
 import { HomePage, DetectPage, ResultPage, DashboardPage, HistoryPage, CropsPage, CropDetailPage, SettingsPage } from './pages/Pages';
+import CropRecommendationPage from './pages/CropRecommendationPage';
 
 const queryClient = new QueryClient();
 function NotFoundPage() {
@@ -26,6 +27,7 @@ function Router() {
     <Route path="/dashboard" component={DashboardPage}/>
     <Route path="/history" component={HistoryPage}/>
     <Route path="/crops" component={CropsPage}/>
+    <Route path="/recommend" component={CropRecommendationPage}/>
     <Route path="/crops/:crop" component={CropDetailPage}/>
     <Route path="/settings" component={SettingsPage}/>
     <Route component={NotFoundPage}/>
