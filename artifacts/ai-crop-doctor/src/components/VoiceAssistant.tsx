@@ -25,9 +25,11 @@ type SpeechWindow = Window & {
 };
 
 const localeByLanguage: Record<string, string> = {
-  en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN',
-  ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN', pa: 'pa-IN',
-  or: 'or-IN', as: 'as-IN',
+  en: 'en-IN', as: 'as-IN', bn: 'bn-IN', brx: 'brx-IN', doi: 'doi-IN',
+  gu: 'gu-IN', hi: 'hi-IN', kn: 'kn-IN', ks: 'ks-IN', kok: 'kok-IN',
+  mai: 'mai-IN', ml: 'ml-IN', mni: 'mni-IN', mr: 'mr-IN', ne: 'ne-NP',
+  or: 'or-IN', pa: 'pa-IN', sa: 'sa-IN', sat: 'sat-IN', sd: 'sd-IN',
+  ta: 'ta-IN', te: 'te-IN', ur: 'ur-IN',
 };
 
 export default function VoiceAssistant() {
@@ -49,6 +51,25 @@ export default function VoiceAssistant() {
     setNotice('');
     const audioBlob = await getAdviceAudio(text, language);
     if (!audioBlob) {
+      const locale = localeByLanguage[language];
+      const browserVoices = typeof window !== 'undefined' && 'speechSynthesis' in window
+        ? window.speechSynthesis.getVoices()
+        : [];
+      const browserVoice = browserVoices.find(voice =>
+        locale && voice.lang.toLowerCase() === locale.toLowerCase()
+      );
+      if (browserVoice && 'speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.voice = browserVoice;
+        utterance.lang = locale;
+        utterance.onend = () => setSpeakingId('');
+        utterance.onerror = () => {
+          setNotice(t('voiceUnavailable'));
+          setSpeakingId('');
+        };
+        window.speechSynthesis.speak(utterance);
+        return;
+      }
       setNotice(t('voiceUnavailable'));
       setSpeakingId('');
       return;
