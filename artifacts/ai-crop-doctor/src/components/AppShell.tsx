@@ -6,7 +6,7 @@ import { useAppState } from '../state/AppState';
 import VoiceAssistant from './VoiceAssistant';
 
 const items=[
- {href:'/',key:'home',Icon:Leaf},{href:'/detect',key:'detect',Icon:ScanLine},{href:'/dashboard',key:'dashboard',Icon:ChartNoAxesCombined},
+ {href:'/',key:'home',Icon:Leaf},{href:'/detect',key:'detect',Icon:ScanLine},{href:'/recommend',key:'recommend',Icon:Sprout},{href:'/dashboard',key:'dashboard',Icon:ChartNoAxesCombined},
  {href:'/history',key:'history',Icon:ClipboardList},{href:'/crops',key:'crops',Icon:BookOpen},{href:'/settings',key:'settings',Icon:Settings},
 ];
 export default function AppShell({children}:{children:ReactNode}) {
@@ -25,7 +25,7 @@ export default function AppShell({children}:{children:ReactNode}) {
    </Link>
    <p className="uppercase tracking-[.19em] text-[10px] text-[#91aa94] font-bold px-3 mb-3">{t('navigation')}</p>
    <nav className="space-y-1" aria-label={t('navigation')}>
-    {items.map(({href,key,Icon})=>{const active=location===href||(href==='/crops'&&location.startsWith('/crops/'));return <Link key={href} href={href} data-testid={`nav-${key}`} className={`nav-item flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] no-underline ${active?'bg-[#d5e6aa] text-[#1c3f2c] font-bold':'text-[#d3dfd0] hover:bg-white/10'}`}><Icon size={18}/><span>{t(key)}</span>{active&&<ChevronRight size={15} className="ml-auto"/>}</Link>;})}
+    {items.map(({href,key,Icon})=>{const active=location===href||(href==='/crops'&&location.startsWith('/crops/'));return <Link key={href} href={href} data-testid={`nav-${key}`} className={`nav-item flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] no-underline ${active?'bg-[#d5e6aa] text-[#1c3f2c] font-bold':'text-[#d3dfd0] hover:bg-white/10'}`}><Icon size={18}/><span>{key==='recommend'?'Crop plan':t(key)}</span>{active&&<ChevronRight size={15} className="ml-auto"/>}</Link>;})}
    </nav>
    <div className="mt-auto rounded-2xl border border-white/10 bg-white/[.06] p-4">
     <div className="w-9 h-9 grid place-items-center rounded-xl bg-[#d5e6aa] text-[#21432f] mb-3"><Leaf size={19}/></div>
@@ -50,7 +50,7 @@ export default function AppShell({children}:{children:ReactNode}) {
   </main>
   <nav className="md:hidden fixed z-40 bottom-0 inset-x-0 px-3 pb-[max(.7rem,env(safe-area-inset-bottom))] pt-2 bg-[#f5f3e9]/90 backdrop-blur-xl border-t border-[#dfe4d6]" aria-label={t('navigation')}>
    <div className="max-w-lg mx-auto grid grid-cols-5 gap-1">
-    {[items[0],items[1],items[2],items[3],items[4]].map(({href,key,Icon})=>{const active=location===href||(href==='/crops'&&location.startsWith('/crops/'));return <Link key={href} href={href} data-testid={`mobile-nav-${key}`} className={`flex flex-col gap-1 items-center justify-center py-2 rounded-xl no-underline text-[10px] font-semibold ${active?'text-[#1e5636]':'text-[#758275]'}`}><Icon size={19}/><span>{t(key)}</span></Link>;})}
+    {[items[0],items[1],items[2],items[4],items[5]].map(({href,key,Icon})=>{const active=location===href||(href==='/crops'&&location.startsWith('/crops/'));return <Link key={href} href={href} data-testid={`mobile-nav-${key}`} className={`flex flex-col gap-1 items-center justify-center py-2 rounded-xl no-underline text-[10px] font-semibold ${active?'text-[#1e5636]':'text-[#758275]'}`}><Icon size={19}/><span>{key==='recommend'?'Crop plan':t(key)}</span></Link>;})}
    </div>
   </nav>
   <VoiceAssistant/>
