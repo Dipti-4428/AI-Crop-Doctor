@@ -207,7 +207,7 @@ export const initialLanguage = (): Language => {
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('khet-language') as Language | null : null;
   return saved && supported.includes(saved) ? saved : browserLanguage();
 };
-export const translate = (language: Language, key: string): string => safetyTranslations[language]?.[key] ?? localized[language]?.[key] ?? english[key] ?? (/^[A-Za-z][A-Za-z0-9_.-]*$/.test(key) ? '' : key);
+export const translate = (language: Language, key: string): string => safetyTranslations[language]?.[key] ?? localized[language]?.[key] ?? english[key] ?? key;
 export type TFunction = (key: string) => string;
 export const TranslationContext = createContext<TFunction>((key) => translate('en', key));
 export const useT = () => useContext(TranslationContext);
