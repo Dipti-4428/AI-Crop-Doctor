@@ -1,6 +1,11 @@
 import { translate, type Language } from '../i18n';
 
-const aiEndpoint = import.meta.env.VITE_AI_API_URL as string | undefined;
+const translationEndpoint = (import.meta.env.VITE_TRANSLATION_API_URL || import.meta.env.VITE_VOICE_API_URL) as string | undefined;
+
+// These are the languages with reviewed phrase-level translations in the local dictionary.
+const locallyTranslatedLanguages = new Set<Language>([
+  'en', 'hi', 'mr', 'bn', 'gu', 'ta', 'te', 'kn', 'ml', 'pa', 'or', 'as',
+]);
 
 const knownPhrases: Array<[RegExp, string]> = [
   [/tomato\s+(early\s+)?blight|early\s+blight/i, 'tomatoEarlyBlight'],
@@ -10,22 +15,15 @@ const knownPhrases: Array<[RegExp, string]> = [
   [/avoid\s+overhead\s+watering/i, 'apiPreventionWater'],
 ];
 
-const nativeScripts: Partial<Record<Language, RegExp>> = {
-  hi: /[\u0900-\u097f]/, mr: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/,
-  gu: /[\u0a80-\u0aff]/, ta: /[\u0b80-\u0bff]/, te: /[\u0c00-\u0c7f]/,
-  kn: /[\u0c80-\u0cff]/, ml: /[\u0d00-\u0d7f]/, pa: /[\u0a00-\u0a7f]/,
-  or: /[\u0b00-\u0b7f]/, as: /[\u0980-\u09ff]/,
-};
-
 export async function translateContent(value: string, language: Language): Promise<{ text: string; translated: boolean }> {
-  if (language === 'en' || nativeScripts[language]?.test(value)) return { text: value, translated: true };
+  if (language === 'en') return { text: value, translated: true };
 
   const normalized = value.replace(/[_-]+/g, ' ');
   const known = knownPhrases.find(([pattern]) => pattern.test(normalized));
-  if (known) return { text: translate(language, known[1]), translated: true };
+  if (known && locallyTranslatedLanguages.has(language)) return { text: translate(language, known[1]), translated: true };
 
-  if (aiEndpoint) {
-    const base = aiEndpoint.replace(/\/+$/, '').replace(/\/chat$/, '');
+  if (translationEndpoint) {
+    const base = translationEndpoint.replace(/\/+$/, '').replace(/\/(chat|speak|translate)$/, '');
     try {
       const response = await fetch(`${base}/translate`, {
         method: 'POST',
@@ -35,7 +33,7 @@ export async function translateContent(value: string, language: Language): Promi
       if (response.ok) {
         const data = await response.json();
         const translated = data.translation ?? data.translatedText ?? data.text;
-        if (typeof translated === 'string' && translated.trim() && translated !== value) {
+        if (typeof translated === 'string' && translated.trim() && (translated !== value || data.detectedSourceLanguage === language)) {
           return { text: translated.trim(), translated: true };
         }
       }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { initialLanguage, TranslationContext, translate, type Language } from '../i18n';
+import { initialLanguage, loadUiTranslations, setRuntimeTranslations, TranslationContext, translate, type Language } from '../i18n';
 import type { ChatMessage, Diagnosis } from '../services/types';
 import { makeChatMessage } from '../services/chat';
 
@@ -12,10 +12,30 @@ const StateContext=createContext<AppState|null>(null);
 function read<T>(key:string,fallback:T):T { try {const value=localStorage.getItem(key);return value?JSON.parse(value) as T:fallback;}catch{return fallback;} }
 export function AppStateProvider({children}:{children:ReactNode}) {
  const [language,setLanguageState]=useState<Language>(initialLanguage);
+ const [,setTranslationRevision]=useState(0);
  const [farmerMode,setFarmerModeState]=useState(()=>read('khet-farmer-mode',false));
- const [history,setHistory]=useState<Diagnosis[]>(()=>read('khet-history',[]));
+ const [history,setHistory]=useState<Diagnosis[]>(()=>read<Diagnosis[]>('khet-history',[]).map(item=>{
+  const raw=item.confidence as unknown;
+  let confidence:number|null=null;
+  if(typeof raw==='number'&&Number.isFinite(raw)) confidence=Math.max(0,Math.min(1,raw>1?raw/100:raw));
+  else if(typeof raw==='string'){
+   const value=raw.trim();const percent=value.endsWith('%');const parsed=Number(percent?value.slice(0,-1):value);
+   if(Number.isFinite(parsed)) confidence=Math.max(0,Math.min(1,percent||parsed>1?parsed/100:parsed));
+  }
+  return {...item,confidence: item.demo && typeof raw==='number' && raw===62 ? null : confidence};
+ }));
  const [conversation,setConversation]=useState<ChatMessage[]>(()=>read('khet-conversation',[]));
  useEffect(()=>{localStorage.setItem('khet-language',language);document.documentElement.lang=language;},[language]);
+ useEffect(()=>{
+  let active=true;
+  loadUiTranslations(language).then(dictionary=>{
+   if(active&&Object.keys(dictionary).length){
+    setRuntimeTranslations(language,dictionary);
+    setTranslationRevision(revision=>revision+1);
+   }
+  });
+  return ()=>{active=false;};
+ },[language]);
  useEffect(()=>{localStorage.setItem('khet-farmer-mode',JSON.stringify(farmerMode));document.documentElement.classList.toggle('farmer-mode',farmerMode);},[farmerMode]);
  useEffect(()=>{localStorage.setItem('khet-history',JSON.stringify(history));},[history]);
  useEffect(()=>{localStorage.setItem('khet-conversation',JSON.stringify(conversation));},[conversation]);

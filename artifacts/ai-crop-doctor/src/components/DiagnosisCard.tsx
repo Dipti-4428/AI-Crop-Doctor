@@ -15,7 +15,7 @@ export default function DiagnosisCard({item,compact=false}:Props) {
     {item.demo&&<span className="text-[10px] text-[#727b6c] border border-[#d8ddce] rounded-full px-2 py-1">{t('demoData')}</span>}
    </div>
    <h3 className="font-serif text-[19px] leading-tight truncate" data-testid={`text-diagnosis-${item.id}`}>{disease}</h3>
-   <p className="text-xs text-[#6e7b6e] mt-1">{crop} <span className="mx-1">·</span> {Math.round(item.confidence*100)}% {t('confidence').toLowerCase()}</p>
+   <p className="text-xs text-[#6e7b6e] mt-1">{crop} <span className="mx-1">·</span> {item.confidence===null?t('confidenceUnavailable'):`${Math.round(item.confidence*100)}% ${t('confidence').toLowerCase()}`}</p>
    <div className="flex items-center justify-between mt-3">
     <span className="text-[11px] text-[#748071] flex gap-1.5 items-center"><CalendarDays size={13}/>{new Intl.DateTimeFormat(language,{month:'short',day:'numeric'}).format(new Date(item.date))}</span>
     <Link href="/result" className="inline-flex items-center gap-1 text-xs font-bold text-[#315c3d] no-underline hover:underline" data-testid={`link-result-${item.id}`}>{t('learnMore')}<ArrowUpRight size={14}/></Link>
